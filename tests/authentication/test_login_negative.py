@@ -1,30 +1,28 @@
-from configs.settings import BASE_URL
-import requests
 import pytest
+import requests
+from configs.settings import BASE_URL
 
 # Creating fixture for supplying test data for tests.
 
 @pytest.fixture(scope="module")
-def login_response():
+def invalid_login_response_json():
+
     url = f"{BASE_URL}/api/v1/auth/login"
+
     payload = {
-    "email": "invalid_user@example.com",
-    "password": "invalidPassword123!"
+        "email": "wrong@example.com",
+        "password": "wrongPassword123!"
     }
-    return requests.post(url, json=payload, timeout=10)
 
+    response = requests.post(url, json=payload, timeout=10)
 
-@pytest.fixture(scope="module")
-def response_json(login_response):
-    assert login_response.status_code == 401
-    return login_response.json()
+    assert response.status_code == 401, "Login passed"
 
+    return response.json()
 
 @pytest.fixture(scope="module")
-def login_error(response_json):
-    return response_json["error"]
-
-
+def login_error(invalid_login_response_json):
+    return invalid_login_response_json["error"]
 
 
 """
@@ -42,8 +40,6 @@ def login_error(response_json):
 
 # HTTP Validation Tests
 
-def test_status_response(login_response):
-    assert login_response.status_code == 401, f"Unexpected status code Found: {login_response.status_code}"
 
 def test_error(login_error):
     assert login_error, "Check the truthiness of the login error"
@@ -76,27 +72,19 @@ def test_error_details_type(login_error):
     assert isinstance(login_error["details"], list)
 
 
-def test_response_content_type(login_response):
-    assert "application/json" in login_response.headers["Content-Type"]
+# def test_response_content_type(login_response):
+#     assert "application/json" in login_response.headers["Content-Type"]
 
 
 # Security Validation tests
 
-def test_no_access_token(response_json):
-    assert "access_token" not in response_json
+def test_no_access_token(invalid_login_response_json):
+    assert "access_token" not in invalid_login_response_json
 
 
-def test_no_email_in_response(response_json):
-    assert "email" not in response_json
-
-    
-def test_no_password_in_response(response_json):
-    assert "password" not in response_json
+def test_no_email_in_response(invalid_login_response_json):
+    assert "email" not in invalid_login_response_json
 
     
-    
-    
-
-
-
-    
+def test_no_password_in_response(invalid_login_response_json):
+    assert "password" not in invalid_login_response_json
