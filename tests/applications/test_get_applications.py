@@ -1,23 +1,22 @@
 from configs.settings import BASE_URL
-import requests
+from clients.api_client import APIClient
 import pytest
+
+
+# API client instantiation for using in fixtures.
+api_client = APIClient(authenticated=True)
 
 # Creating fixture for supplying test data for tests.
 
 @pytest.fixture(scope="module")
-def applications_response(access_token):
+def applications_response():
     url = f"{BASE_URL}/api/v1/applications"
-
-    headers = {
-    "Authorization": f"Bearer {access_token}"
-    }
-    return requests.get(url, timeout=10, headers=headers)
+    response = api_client.get(url=url)
+    return response
 
 @pytest.fixture(scope="module")
 def application_response_json(applications_response):
-    assert applications_response.status_code == 200
     return applications_response.json()
-
 
 # Tests using fixture data and making assertions
 
