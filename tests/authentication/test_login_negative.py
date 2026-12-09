@@ -1,6 +1,11 @@
 import pytest
 import requests
 from configs.settings import BASE_URL
+from clients.api_client import APIClient
+
+
+# Instantiating APIClient 
+api_client = APIClient(authenticated=False)
 
 # Creating fixture for supplying test data for tests.
 
@@ -14,11 +19,8 @@ def invalid_login_response_json():
         "password": "wrongPassword123!"
     }
 
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 401, "Login passed"
-
-    return response.json()
+    response_json=api_client.post_json(url=url, payload=payload, expected_status_code=401)
+    return response_json
 
 @pytest.fixture(scope="module")
 def login_error(invalid_login_response_json):

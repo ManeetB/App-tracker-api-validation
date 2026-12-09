@@ -1,6 +1,7 @@
 import requests
 import pytest
 from configs.settings import BASE_URL, API_USERNAME, API_PASSWORD
+from clients.api_client import APIClient
 
 
 @pytest.fixture(scope="session")
@@ -13,11 +14,10 @@ def login_response_json():
         "password": API_PASSWORD
     }
 
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 200, "Login failed"
-
-    return response.json()
+    # The api client will handle making the request calls
+    api_client = APIClient()
+    response_json = api_client.post_json(url, payload=payload)
+    return response_json
 
 
 @pytest.fixture(scope="session")
