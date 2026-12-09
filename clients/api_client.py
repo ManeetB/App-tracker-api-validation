@@ -163,6 +163,13 @@ class APIClient:
         response = self.post(url, payload=payload, headers=headers, expected_status_code=expected_status_code)
         return response.json()
 
+    def delete(self, url, headers=None, expected_status_code=204):
+        headers = self.build_headers(headers=headers)
+        response  = requests.delete(url=url,headers=headers)
+        self.verify_status_code(response, expected_status_code, url=url)
+        return response
+
+
     def build_headers(self, headers=None):
         """
         Combines default authorization headers with custom headers.
