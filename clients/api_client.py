@@ -148,7 +148,7 @@ class APIClient:
         """
         headers = self.build_headers(headers=headers)
         logger.info(f"Post request url: {url}")
-        response = requests.post(url, json=payload,headers=headers)
+        response = requests.post(url, json=payload, headers=headers)
         logger.debug(f"Post Response: {response}")
         self.verify_status_code(response, expected_status_code, url=url)
         return response
@@ -169,6 +169,25 @@ class APIClient:
         self.verify_status_code(response, expected_status_code, url=url)
         return response
 
+    def patch(self, url, payload, headers=None, expected_status_code=200):
+        """
+        Sends an HTTP Patch request with a JSON payload.
+
+        """
+        headers = self.build_headers(headers=headers)
+        logger.info(f"Patch request url: {url}")
+        response = requests.patch(url=url, headers=headers, json=payload)
+        logger.debug(f"Patch Response: {response}")
+        self.verify_status_code(response, expected_status_code, url=url)
+        return response
+
+    def patch_json(self, url, payload, headers=None, expected_status_code=200):
+        """
+        Sends a PATCH request and returns the response as JSON.
+
+        """
+        response = self.patch(url=url, payload=payload, headers=headers, expected_status_code=expected_status_code)
+        return response.json()
 
     def build_headers(self, headers=None):
         """
@@ -194,6 +213,12 @@ class APIClient:
         Raises:
             AssertionError: If the actual status differs from expected.
         """
+        if (response.status_code != expected_status_code):
+            logger.warning(f"unexpected respons code for url: {url}. Expected: {expected_status_code}, Actual: {response.status_code}.\
+                           Response content: {response.content}")
+        else:
+            logger.info(f"The response code matched")
+
         assert response.status_code  == expected_status_code, f"Code Mismatch. Expected: {expected_status_code}, \
-        Actual: {response.status_code}. URL: {url}"
+            Actual: {response.status_code}. URL: {url}"
  
